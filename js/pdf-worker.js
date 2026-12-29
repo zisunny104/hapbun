@@ -4,7 +4,8 @@
 // 不碰 DOM，importScripts 載入同一組 CDN URL 即可在 Worker context 正常運作。
 importScripts(
     'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',
-    'https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js'
+    'https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js',
+    'meta.js'
 );
 
 const { PDFDocument, rgb, StandardFonts } = self.PDFLib;
@@ -165,7 +166,7 @@ async function mergePdfs(settings, files, coverFile) {
     const srcDocCache = new Map();
     async function getSrcDoc(fileIndex) {
         if (!srcDocCache.has(fileIndex)) {
-            srcDocCache.set(fileIndex, await PDFDocument.load(files[fileIndex].buffer));
+            srcDocCache.set(fileIndex, await PDFDocument.load(files[fileIndex].buffer, { updateMetadata: false }));
         }
         return srcDocCache.get(fileIndex);
     }
@@ -434,15 +435,34 @@ async function mergePdfs(settings, files, coverFile) {
         }
     }
 
+    // 附帶資訊的建議值：依序讀封面與各來源檔，交給頁面讓使用者修改後才寫入
+    const sources = [];
+    if (enableCover && coverSource === 'upload' && coverFile) sources.push(await PDFDocument.load(coverFile.buffer, { updateMetadata: false }));
+    for (let i = 0; i < files.length; i++) sources.push(await getSrcDoc(i));
+    const read = (doc, key) => { try { return doc[key](); } catch (e) { return ''; } };
+    // 標題候選：封面標題、各檔原有標題、章節名稱，第一個當預設
+    const titles = [...new Set([
+        (enableCover && coverSource === 'template' && coverTitle.trim()) || '',
+        ...sources.map((d) => self.HapMeta.cleanTitle(read(d, 'getTitle'))),
+        ...files.map((f) => self.HapMeta.cleanTitle(f.title)),
+    ].filter(Boolean))];
+    const meta = {
+        titles,
+        author: self.HapMeta.mergeAuthors(sources.map((d) => read(d, 'getAuthor'))),
+        // 主旨描述整份合本，只帶使用者在封面填的副標題
+        subject: (enableCover && coverSource === 'template' && coverSubtitle.trim()) || '',
+        keywords: self.HapMeta.mergeKeywords(sources.map((d) => read(d, 'getKeywords'))),
+    };
+
     const pdfBytes = await pdfDoc.save();
-    return { pdfBytes, canRenderUnicode, fontWarning };
+    return { pdfBytes, canRenderUnicode, fontWarning, meta };
 }
 
 self.onmessage = async function (e) {
     const { settings, files, coverFile } = e.data;
     try {
-        const { pdfBytes, canRenderUnicode, fontWarning } = await mergePdfs(settings, files, coverFile);
-        self.postMessage({ success: true, pdfBytes, canRenderUnicode, fontWarning }, [pdfBytes.buffer]);
+        const { pdfBytes, canRenderUnicode, fontWarning, meta } = await mergePdfs(settings, files, coverFile);
+        self.postMessage({ success: true, pdfBytes, canRenderUnicode, fontWarning, meta }, [pdfBytes.buffer]);
     } catch (err) {
         self.postMessage({ success: false, error: err && err.message ? err.message : String(err) });
     }

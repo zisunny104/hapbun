@@ -26,11 +26,16 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
     <script src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"
         integrity="sha512-nN5LMjOUxjpCutlx3vCE453XaDaDYhjwM+0uYxHMo7wVW9SLhLi6kspqdcuWGrLYHkENUwtkiNeSlVflBQAQGQ=="
         crossorigin="anonymous"></script>
-    <script src="js/download.min.js"></script>
+    <script src="<?= htmlspecialchars($appBasePath) ?>/js/download.min.js"></script>
+    <script src="<?= htmlspecialchars($appBasePath) ?>/js/meta.js"></script>
 
     <style type="text/css">
     /* Tocas 沒有能取消繼承粗體的 utility；.ts-header.is-heavy 的 font-weight:700 會
        往下傳給版本號，這裡只補這一個屬性，其餘樣式（字級、顏色、間距）都交給 Tocas class。 */
+    .ts-input > label.label {
+        white-space: nowrap;
+    }
+
     .app-version {
         font-weight: normal;
     }
@@ -267,7 +272,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
         // 檔名／標題／檔案大小含使用者可控字串，一律以 textContent／value 屬性指定，
         // 不經過 innerHTML／inline onclick 字串拼接，避免惡意檔名（如含 <img onerror> 或引號）造成 DOM XSS。
         fileCard.querySelector('[data-role="filename"]').textContent = file.name;
-        fileCard.querySelector('.file-title').value = file.name.replace('.pdf', '');
+        fileCard.querySelector('.file-title').value = HapMeta.chapterTitle(file.name);
         fileCard.querySelector('[data-role="filesize"]').textContent = formatFileSize(file.size);
         fileCard.querySelector('[data-role="remove"]').addEventListener('click', () => removeFile(file.name));
         sortableList.appendChild(fileCard);
@@ -399,6 +404,10 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
             }
 
             processedPdfBytes = result.pdfBytes;
+            setTitleOptions(result.meta.titles);
+            document.getElementById('metaAuthor').value = result.meta.author;
+            document.getElementById('metaSubject').value = result.meta.subject;
+            document.getElementById('metaKeywords').value = result.meta.keywords;
             const blob = new Blob([processedPdfBytes], {
                 type: 'application/pdf'
             });
@@ -428,14 +437,51 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
     }
 
     // 下載處理後的 PDF
-    function downloadPDF() {
+    // 標題可從候選挑、清空，或直接在輸入框改
+    function setTitleOptions(titles) {
+        const input = document.getElementById('metaTitle');
+        const menu = document.getElementById('titleMenu');
+        const item = (text, value) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'item';
+            button.textContent = text;
+            button.addEventListener('click', () => { input.value = value; });
+            return button;
+        };
+        input.value = titles[0] || '';
+        const divider = document.createElement('div');
+        divider.className = 'divider';
+        menu.replaceChildren(...titles.map((t) => item(t, t)), ...(titles.length ? [divider] : []), item('清空', ''));
+    }
+
+    // 寫入使用者確認過的附帶資訊，空白欄位不寫
+    async function withMetadata(bytes) {
+        const value = (id) => document.getElementById(id).value.trim();
+        const title = value('metaTitle'), author = value('metaAuthor'), subject = value('metaSubject');
+        const keywords = value('metaKeywords').split(/[,，、;；]/).map((k) => k.trim()).filter(Boolean);
+        if (!title && !author && !subject && !keywords.length) return bytes;
+        const doc = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
+        if (title) doc.setTitle(title, { showInWindowTitleBar: true });
+        if (author) doc.setAuthor(author);
+        if (subject) doc.setSubject(subject);
+        if (keywords.length) doc.setKeywords(keywords);
+        return doc.save();
+    }
+
+    async function downloadPDF() {
         if (processedPdfBytes) {
             let fileName = document.getElementById('outputFileName')?.value || 'processed_output.pdf';
             // 確保檔名有.pdf副檔名
             if (!fileName.toLowerCase().endsWith('.pdf')) {
                 fileName += '.pdf';
             }
-            download(processedPdfBytes, fileName, "application/pdf");
+            try {
+                download(await withMetadata(processedPdfBytes), fileName, "application/pdf");
+            } catch (err) {
+                alert('下載失敗：' + err.message);
+                console.error(err);
+            }
         } else {
             alert('請先處理 PDF 檔案！');
         }
@@ -589,7 +635,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                                 <label class="ts-blankslate is-interactive" id="dropZone" for="fileInput"
                                     style="cursor: pointer;">
                                     <div class="header">上傳 PDF 檔案</div>
-                                    <div class="description">點擊或拖曳至此，可一次上傳多個檔案（單檔上限 50MB）</div>
+                                    <div class="description">點擊或拖曳，單檔上限 50MB，檔案不離開瀏覽器</div>
                                 </label>
                             </div>
                             <input type="file" id="fileInput" multiple accept=".pdf" style="display: none;">
@@ -607,7 +653,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                                 <span class="ts-icon is-copy-icon"></span>
                                 已上傳檔案
                             </div>
-                            <div class="ts-text is-description">拖動卡片調整順序，編輯章節名稱</div>
+                            <div class="ts-text is-description">拖曳排序</div>
                         </div>
                         <!-- 可拖動的檔案卡片列表 -->
                         <div id="sortableFileList" class="has-top-spaced"
@@ -695,7 +741,6 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                             <div id="tocSettings" class="ts-box is-secondary has-top-spaced" style="display: none;">
                                 <div class="ts-content is-compact">
                                     <div class="ts-text is-bold">目錄設定</div>
-                                    <div class="ts-text is-description has-top-spaced-small">目錄將自動根據檔案標題生成，也可以手動編輯</div>
                                     <button id="editTocBtn" class="ts-button is-outlined is-small has-top-spaced-small">
                                         <span class="ts-icon is-edit-icon"></span>
                                         編輯目錄
@@ -848,6 +893,34 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                                 </button>
                             </div>
                         </div>
+                        <div class="ts-grid is-compact has-top-spaced-small">
+                            <div class="column is-8-wide mobile:is-16-wide">
+                                <div class="ts-input is-labeled is-underlined is-fluid">
+                                    <label class="label" for="metaTitle">標題</label>
+                                    <input type="text" id="metaTitle">
+                                    <button type="button" class="label" data-dropdown="titleMenu" aria-label="選擇標題"><span class="ts-icon is-chevron-down-icon"></span></button>
+                                </div>
+                                <div class="ts-dropdown is-bottom-right" id="titleMenu"></div>
+                            </div>
+                            <div class="column is-8-wide mobile:is-16-wide">
+                                <div class="ts-input is-start-labeled is-underlined is-fluid">
+                                    <label class="label" for="metaAuthor">作者</label>
+                                    <input type="text" id="metaAuthor">
+                                </div>
+                            </div>
+                            <div class="column is-8-wide mobile:is-16-wide">
+                                <div class="ts-input is-start-labeled is-underlined is-fluid">
+                                    <label class="label" for="metaSubject">主旨</label>
+                                    <input type="text" id="metaSubject">
+                                </div>
+                            </div>
+                            <div class="column is-8-wide mobile:is-16-wide">
+                                <div class="ts-input is-start-labeled is-underlined is-fluid">
+                                    <label class="label" for="metaKeywords">關鍵字</label>
+                                    <input type="text" id="metaKeywords">
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="ts-divider"></div>
                     <div class="ts-content" style="padding: 0;">
@@ -860,39 +933,6 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                 </div>
             </div>
 
-            <!-- 使用說明 -->
-            <div class="ts-box has-top-spaced">
-                <div class="ts-content is-padded">
-                    <div class="ts-header is-start-icon">
-                        <span class="ts-icon is-circle-info-icon"></span>
-                        使用說明
-                    </div>
-                    <div class="ts-list is-ordered has-top-spaced">
-                        <div class="item">上傳一個或多個 PDF 檔案，可拖曳上傳</div>
-                        <div class="item">選擇輸出紙張大小（A4、A3、B4）和方向</div>
-                        <div class="item">選擇每頁顯示版數</div>
-                        <div class="item">調整裝訂邊和頁面間距</div>
-                        <div class="item">設定頁碼位置和起始頁號</div>
-                        <div class="item">點擊「開始轉換並預覽」查看結果</div>
-                        <div class="item">確認無誤後點擊「下載處理後的檔案」</div>
-                    </div>
-                    <div class="ts-box is-secondary has-top-spaced">
-                        <div class="ts-content is-compact">
-                            <div class="ts-text is-bold">
-                                <span class="ts-icon is-lightbulb-icon"></span>
-                                實用提示
-                            </div>
-                            <div class="ts-list is-unordered has-top-spaced-small">
-                                <div class="item">選擇多頁模式適合列印講義，可節省紙張</div>
-                                <div class="item">「靠外側」頁碼位置適合雙面列印裝訂</div>
-                                <div class="item">裝訂邊可預留裝訂空間</div>
-                                <div class="item">所有處理都在瀏覽器中完成，不會上傳到伺服器</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
         </div>
 
 
@@ -905,7 +945,6 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
             <div class="ts-content is-center-aligned is-padded">
                 <div class="ts-loading is-notched"></div>
                 <div class="ts-text is-bold has-top-spaced">處理中...</div>
-                <div class="ts-text is-description has-top-spaced-small">請稍候，正在轉換您的 PDF 檔案</div>
             </div>
         </div>
     </div>
@@ -953,7 +992,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
         // 讀取每個檔案的實際頁數並建立列表
         for (let index = 0; index < uploadedFiles.length; index++) {
             const file = uploadedFiles[index];
-            const title = document.querySelectorAll('.file-title')[index]?.value || file.name.replace('.pdf', '');
+            const title = document.querySelectorAll('.file-title')[index]?.value || HapMeta.chapterTitle(file.name);
 
             // 讀取 PDF 頁數
             let pageCount = 0;
