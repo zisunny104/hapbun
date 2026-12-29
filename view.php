@@ -705,7 +705,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                                                 <select id="coverSource">
                                                     <option value="template">預設範本</option>
                                                     <option value="upload">上傳 PDF</option>
-                                                    <option value="first">第一個上傳的檔案</option>
+                                                    <option value="first">首個檔案</option>
                                                 </select>
                                             </div>
                                         </div>
