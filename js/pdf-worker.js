@@ -93,7 +93,7 @@ async function loadFontBytes(localPath, cdnUrl) {
         // 本地讀取失敗，改用 CDN
     }
     const resp = await fetch(cdnUrl);
-    if (!resp.ok) throw new Error(`無法載入字型: ${cdnUrl}`);
+    if (!resp.ok) throw new Error(`無法載入字型：${cdnUrl}`);
     return resp.arrayBuffer();
 }
 
@@ -151,7 +151,7 @@ async function mergePdfs(settings, files, coverFile) {
         canRenderUnicode = true;
     } catch (error) {
         fontWarning = '伺服器 fonts/ 與 Google Fonts 都讀不到 Noto Sans TC，封面、目錄的中文字會被略過。' +
-            '請確認瀏覽器可連 Google Fonts，或請部署者用 CLI 安裝字型（見 README）。';
+            '請確認瀏覽器可連 Google Fonts，或請部署者用 CLI 安裝字型，作法見 README。';
         customFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
         customFontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
         canRenderUnicode = false;
