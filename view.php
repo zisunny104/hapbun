@@ -129,8 +129,8 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
     }
 
     .ts-tab.help-tabs > button.item:focus-visible {
-        outline: 2px solid light-dark(#1d4ed8, #93c5fd);
-        outline-offset: -2px;
+        --a11y-halo: none;
+        --a11y-offset: -2px;
     }
 
     .footer-plain-link {
