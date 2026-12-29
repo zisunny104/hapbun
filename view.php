@@ -189,7 +189,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
     document.addEventListener('DOMContentLoaded', function() {
         if (missingDeps.length > 0) {
             showNotice('negative', '必要元件載入失敗',
-                `無法從 CDN（unpkg.com）載入：${missingDeps.join('、')}。請確認網路連線或是否被擋，然後重新整理頁面。`);
+                `無法從 CDN 的 unpkg.com 載入：${missingDeps.join('、')}。請確認網路連線或是否被擋，然後重新整理頁面。`);
             document.getElementById('processBtn').disabled = true;
         }
     });
@@ -339,7 +339,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
         if (coverFirstFileName && uploadedFiles.length > 0) {
             coverFirstFileName.textContent = uploadedFiles[0].name;
         } else if (coverFirstFileName) {
-            coverFirstFileName.textContent = '（無檔案）';
+            coverFirstFileName.textContent = '無檔案';
         }
     }
 
@@ -703,9 +703,9 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                                             <label class="ts-text is-label">封面來源</label>
                                             <div class="ts-select is-fluid">
                                                 <select id="coverSource">
-                                                    <option value="template">預設模板</option>
+                                                    <option value="template">預設範本</option>
                                                     <option value="upload">上傳 PDF</option>
-                                                    <option value="first">選擇已上傳首項</option>
+                                                    <option value="first">首個檔案</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -737,7 +737,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                                             <div class="ts-content is-compact">
                                                 <div class="ts-text is-description">將使用以下檔案作為封面：</div>
                                                 <div class="ts-text is-bold has-top-spaced-small"
-                                                    id="coverFirstFileName">（無檔案）</div>
+                                                    id="coverFirstFileName">無檔案</div>
                                             </div>
                                         </div>
                                     </div>
@@ -783,20 +783,20 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
 
                                 <!-- 每頁顯示頁數 -->
                                 <div class="column is-16-wide tablet+:is-6-wide">
-                                    <label class="ts-text is-label">每頁版數 (N-up)</label>
+                                    <label class="ts-text is-label">每頁版數</label>
                                     <div class="ts-select is-fluid">
                                         <select id="pagesPerSheet">
-                                            <option value="1">1 頁 (不縮放)</option>
-                                            <option value="2">2 頁 (2合1)</option>
-                                            <option value="4" selected>4 頁 (4合1)</option>
-                                            <option value="6">6 頁 (6合1)</option>
+                                            <option value="1">1 頁，不縮放</option>
+                                            <option value="2">2 頁</option>
+                                            <option value="4" selected>4 頁</option>
+                                            <option value="6">6 頁</option>
                                         </select>
                                     </div>
                                 </div>
 
                                 <!-- 裝訂邊 -->
                                 <div class="column is-8-wide tablet+:is-5-wide">
-                                    <label class="ts-text is-label">裝訂邊 (mm)</label>
+                                    <label class="ts-text is-label">裝訂邊 mm</label>
                                     <div class="ts-input is-fluid">
                                         <input type="number" id="gutter" value="10">
                                     </div>
@@ -804,7 +804,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
 
                                 <!-- 頁面間距 -->
                                 <div class="column is-8-wide tablet+:is-5-wide">
-                                    <label class="ts-text is-label">頁面間距 (mm)</label>
+                                    <label class="ts-text is-label">頁面間距 mm</label>
                                     <div class="ts-input is-fluid">
                                         <input type="number" id="gap" value="5">
                                     </div>
@@ -825,13 +825,13 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                                         <select id="pageNoPos">
                                             <option value="none">不顯示</option>
                                             <option value="center">置中</option>
-                                            <option value="outside" selected>靠外側（雙面）</option>
+                                            <option value="outside" selected>靠外側，適合雙面</option>
                                         </select>
                                     </div>
                                 </div>
 
                                 <div class="column is-8-wide tablet+:is-8-wide">
-                                    <label class="ts-text is-label">起始頁號</label>
+                                    <label class="ts-text is-label">起始頁碼</label>
                                     <div class="ts-input is-fluid">
                                         <input type="number" id="startPageNo" value="1">
                                     </div>
@@ -846,7 +846,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                             </label>
                             <div id="pageNoOutlineRow" class="ts-grid has-top-spaced-small">
                                 <div class="column is-8-wide tablet+:is-8-wide">
-                                    <label class="ts-text is-label">頁碼內邊距 (pt)</label>
+                                    <label class="ts-text is-label">頁碼內距 pt</label>
                                     <div class="ts-input is-fluid">
                                         <input type="number" id="pageNoOutlineWidth" value="2" min="0.5" max="8"
                                             step="0.5">
@@ -1008,7 +1008,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                 const srcDoc = await PDFDocument.load(arrayBuffer);
                 pageCount = srcDoc.getPageCount();
             } catch (err) {
-                console.error('無法讀取 PDF 頁數:', err);
+                console.error('無法讀取 PDF 頁數：', err);
                 pageCount = 1; // 預設值
             }
 
@@ -1125,7 +1125,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
             </div>
             <div class="ts-tab is-dense is-segmented help-tabs" role="tablist"></div>
             <div class="ts-content help-body">
-                <div class="ts-text is-description">載入中…</div>
+                <div class="ts-text is-description">載入中...</div>
             </div>
             <div class="ts-divider"></div>
             <div class="ts-content">
@@ -1155,7 +1155,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                                 <svg class="ts-icon" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                                     <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
                                 </svg>
-                                View on GitHub<span class="sr-only"> (在新視窗開啟)</span>
+                                View on GitHub<span class="sr-only">，在新視窗開啟</span>
                             </a>
                         </div>
                     </div>
