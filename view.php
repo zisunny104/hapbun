@@ -671,15 +671,15 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                 </div>
             </div>
 
-            <!-- 排版設定 -->
+            <!-- 版面設定 -->
             <div id="settingsSection" class="has-top-spaced" style="display: none;">
                 <div id="settingsColumn">
-                    <!-- 排版設定 -->
+                    <!-- 版面設定 -->
                     <div class="ts-box">
                         <div class="ts-content is-padded">
                             <div class="ts-header is-large is-start-icon">
                                 <span class="ts-icon is-gear-icon"></span>
-                                排版設定
+                                版面設定
                             </div>
 
                             <!-- 封面與目錄設定 -->
@@ -703,9 +703,9 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                                             <label class="ts-text is-label">封面來源</label>
                                             <div class="ts-select is-fluid">
                                                 <select id="coverSource">
-                                                    <option value="template">預設模板</option>
+                                                    <option value="template">預設範本</option>
                                                     <option value="upload">上傳 PDF</option>
-                                                    <option value="first">選擇已上傳首項</option>
+                                                    <option value="first">第一個上傳的檔案</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -783,7 +783,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
 
                                 <!-- 每頁顯示頁數 -->
                                 <div class="column is-16-wide tablet+:is-6-wide">
-                                    <label class="ts-text is-label">每頁版數</label>
+                                    <label class="ts-text is-label">每張紙頁數</label>
                                     <div class="ts-select is-fluid">
                                         <select id="pagesPerSheet">
                                             <option value="1">1 頁，不縮放</option>
@@ -814,7 +814,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                             <!-- 繪製外框 -->
                             <label class="ts-checkbox has-top-spaced">
                                 <input type="checkbox" id="drawBorder" checked>
-                                <div class="text">繪製單頁外框</div>
+                                <div class="text">列印頁面框線</div>
                             </label>
 
                             <!-- 頁碼設定 -->
@@ -825,13 +825,13 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                                         <select id="pageNoPos">
                                             <option value="none">不顯示</option>
                                             <option value="center">置中</option>
-                                            <option value="outside" selected>靠外側，適合雙面</option>
+                                            <option value="outside" selected>外側，適合雙面</option>
                                         </select>
                                     </div>
                                 </div>
 
                                 <div class="column is-8-wide tablet+:is-8-wide">
-                                    <label class="ts-text is-label">起始頁號</label>
+                                    <label class="ts-text is-label">起始頁碼</label>
                                     <div class="ts-input is-fluid">
                                         <input type="number" id="startPageNo" value="1">
                                     </div>
@@ -853,7 +853,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                                     </div>
                                 </div>
                                 <div class="column is-8-wide tablet+:is-8-wide">
-                                    <label class="ts-text is-label">頁碼底色風格</label>
+                                    <label class="ts-text is-label">頁碼底色樣式</label>
                                     <div class="ts-select is-fluid">
                                         <select id="pageNoStyle">
                                             <option value="dark">深色底</option>
@@ -872,7 +872,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
             <div class="has-top-spaced">
                 <button id="processBtn" class="ts-button is-primary is-large is-fluid" onclick="processPDF()" disabled>
                     <span class="ts-icon is-magic-icon"></span>
-                    開始轉換並預覽
+                    合併並預覽
                 </button>
             </div>
 
@@ -890,7 +890,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                             <div class="column is-fluid">
                                 <div class="ts-input is-underlined is-fluid">
                                     <input type="text" id="outputFileName" value="processed_output.pdf"
-                                        placeholder="輸出檔案名稱">
+                                        placeholder="檔案名稱">
                                 </div>
                             </div>
                             <div class="column">
