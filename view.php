@@ -237,7 +237,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                     <div class="ts-content is-secondary is-dense">
                         <div class="ts-grid is-middle-aligned">
                             <div class="column is-fluid">
-                                <div class="ts-text is-description is-small" data-role="filename"></div>
+                                <div class="ts-text is-small" data-role="filename"></div>
                             </div>
 
                             <div class="column">
@@ -249,7 +249,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                     <div class="ts-content">
                         <div class="ts-text is-label">章節標題</div>
                         <div class="ts-input is-underlined is-fluid has-top-spaced-small">
-                            <input type="text" class="file-title" placeholder="請輸入章節名稱">
+                            <input type="text" class="file-title" placeholder="請輸入章節名稱" aria-label="章節名稱">
                         </div>
                     </div>
                     <div class="ts-content is-dense">
@@ -261,7 +261,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                                 </div>
                             </div>
                             <div class="column">
-                                <button type="button" class="ts-button is-small is-outlined is-negative" data-role="remove" title="移除檔案">
+                                <button type="button" class="ts-button is-small is-outlined is-negative" data-role="remove" title="移除檔案" aria-label="移除檔案">
                                     <span class="ts-icon is-trash-icon"></span>
                                     移除
                                 </button>
@@ -574,6 +574,8 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
         const dropZone = document.getElementById('dropZone');
         const fileInput = document.getElementById('fileInput');
 
+        dropZone.addEventListener('click', () => fileInput.click());
+
         dropZone.addEventListener('keydown', (e) => {
             if (e.key !== 'Enter' && e.key !== ' ') return;
             e.preventDefault();
@@ -605,7 +607,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
 </head>
 
 <body class="is-rounded">
-    <div class="main-content">
+    <main class="main-content">
         <div class="ts-container has-vertically-padded">
 
             <!-- 標題 -->
@@ -639,11 +641,11 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                             </div>
 
                             <div class="ts-box is-hollowed has-top-spaced">
-                                <label class="ts-blankslate is-interactive" id="dropZone" for="fileInput" tabindex="0" role="button"
+                                <div class="ts-blankslate is-interactive" id="dropZone" tabindex="0" role="button"
                                     style="cursor: pointer;">
                                     <div class="header">上傳 PDF 檔案</div>
                                     <div class="description">點擊或拖曳，單檔上限 50MB，檔案不離開瀏覽器</div>
-                                </label>
+                                </div>
                             </div>
                             <input type="file" id="fileInput" multiple accept=".pdf" style="display: none;">
 
@@ -700,7 +702,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                                     <div class="ts-text is-bold">封面設定</div>
                                     <div class="ts-grid has-top-spaced-small">
                                         <div class="column is-fluid">
-                                            <label class="ts-text is-label">封面來源</label>
+                                            <label class="ts-text is-label" for="coverSource">封面來源</label>
                                             <div class="ts-select is-fluid">
                                                 <select id="coverSource">
                                                     <option value="template">預設範本</option>
@@ -711,11 +713,11 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                                         </div>
                                     </div>
                                     <div id="coverTemplateEditor" class="has-top-spaced-small">
-                                        <label class="ts-text is-label">標題</label>
+                                        <label class="ts-text is-label" for="coverTitle">標題</label>
                                         <div class="ts-input is-fluid">
                                             <input type="text" id="coverTitle" placeholder="請輸入標題">
                                         </div>
-                                        <label class="ts-text is-label has-top-spaced-small">副標題</label>
+                                        <label class="ts-text is-label has-top-spaced-small" for="coverSubtitle">副標題</label>
                                         <div class="ts-input is-fluid">
                                             <input type="text" id="coverSubtitle" placeholder="請輸入副標題">
                                         </div>
@@ -760,7 +762,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                             <div class="ts-grid has-top-spaced">
                                 <!-- 輸出紙張 -->
                                 <div class="column is-8-wide tablet+:is-6-wide">
-                                    <label class="ts-text is-label">輸出紙張</label>
+                                    <label class="ts-text is-label" for="pageSize">輸出紙張</label>
                                     <div class="ts-select is-fluid">
                                         <select id="pageSize">
                                             <option value="A4">A4</option>
@@ -772,7 +774,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
 
                                 <!-- 方向 -->
                                 <div class="column is-8-wide tablet+:is-6-wide">
-                                    <label class="ts-text is-label">方向</label>
+                                    <label class="ts-text is-label" for="orientation">方向</label>
                                     <div class="ts-select is-fluid">
                                         <select id="orientation">
                                             <option value="landscape" selected>橫向</option>
@@ -783,7 +785,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
 
                                 <!-- 每頁顯示頁數 -->
                                 <div class="column is-16-wide tablet+:is-6-wide">
-                                    <label class="ts-text is-label">每頁版數</label>
+                                    <label class="ts-text is-label" for="pagesPerSheet">每頁版數</label>
                                     <div class="ts-select is-fluid">
                                         <select id="pagesPerSheet">
                                             <option value="1">1 頁，不縮放</option>
@@ -796,7 +798,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
 
                                 <!-- 裝訂邊 -->
                                 <div class="column is-8-wide tablet+:is-5-wide">
-                                    <label class="ts-text is-label">裝訂邊 mm</label>
+                                    <label class="ts-text is-label" for="gutter">裝訂邊 mm</label>
                                     <div class="ts-input is-fluid">
                                         <input type="number" id="gutter" value="10">
                                     </div>
@@ -804,7 +806,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
 
                                 <!-- 頁面間距 -->
                                 <div class="column is-8-wide tablet+:is-5-wide">
-                                    <label class="ts-text is-label">頁面間距 mm</label>
+                                    <label class="ts-text is-label" for="gap">頁面間距 mm</label>
                                     <div class="ts-input is-fluid">
                                         <input type="number" id="gap" value="5">
                                     </div>
@@ -820,7 +822,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                             <!-- 頁碼設定 -->
                             <div class="ts-grid has-top-spaced">
                                 <div class="column is-8-wide tablet+:is-8-wide">
-                                    <label class="ts-text is-label">頁碼位置</label>
+                                    <label class="ts-text is-label" for="pageNoPos">頁碼位置</label>
                                     <div class="ts-select is-fluid">
                                         <select id="pageNoPos">
                                             <option value="none">不顯示</option>
@@ -831,7 +833,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                                 </div>
 
                                 <div class="column is-8-wide tablet+:is-8-wide">
-                                    <label class="ts-text is-label">起始頁碼</label>
+                                    <label class="ts-text is-label" for="startPageNo">起始頁碼</label>
                                     <div class="ts-input is-fluid">
                                         <input type="number" id="startPageNo" value="1">
                                     </div>
@@ -846,14 +848,14 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                             </label>
                             <div id="pageNoOutlineRow" class="ts-grid has-top-spaced-small">
                                 <div class="column is-8-wide tablet+:is-8-wide">
-                                    <label class="ts-text is-label">頁碼內距 pt</label>
+                                    <label class="ts-text is-label" for="pageNoOutlineWidth">頁碼內距 pt</label>
                                     <div class="ts-input is-fluid">
                                         <input type="number" id="pageNoOutlineWidth" value="2" min="0.5" max="8"
                                             step="0.5">
                                     </div>
                                 </div>
                                 <div class="column is-8-wide tablet+:is-8-wide">
-                                    <label class="ts-text is-label">頁碼底色風格</label>
+                                    <label class="ts-text is-label" for="pageNoStyle">頁碼底色風格</label>
                                     <div class="ts-select is-fluid">
                                         <select id="pageNoStyle">
                                             <option value="dark">深色底</option>
@@ -1024,14 +1026,14 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                             </div>
                             <div class="column is-fluid">
                                 <div class="ts-input is-underlined">
-                                    <input type="text" data-index="${index}" class="toc-title-input">
+                                    <input type="text" data-index="${index}" class="toc-title-input" aria-label="目錄標題">
                                 </div>
                             </div>
                             <div class="column">
                                 <div class="ts-text is-description">第 <span id="page-${index}">${currentPage}</span> 頁</div>
                             </div>
                         </div>
-                    </div>
+                    </main>
                 `;
             // title 是使用者可編輯的章節標題（可能源自檔名），以 value 屬性指定避免 DOM XSS
             item.querySelector('.toc-title-input').value = title;
@@ -1124,7 +1126,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                 </div>
             </div>
             <div class="ts-tab is-dense is-segmented help-tabs" role="tablist"></div>
-            <div class="ts-content help-body">
+            <div class="ts-content help-body" tabindex="0">
                 <div class="ts-text is-description">載入中...</div>
             </div>
             <div class="ts-divider"></div>
