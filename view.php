@@ -237,7 +237,7 @@ $appVersion = $appConfig['version'] ?? '0.0.0';
                     <div class="ts-content is-secondary is-dense">
                         <div class="ts-grid is-middle-aligned">
                             <div class="column is-fluid">
-                                <div class="ts-text is-small" data-role="filename"></div>
+                                <div class="ts-text is-description is-small" data-role="filename"></div>
                             </div>
 
                             <div class="column">
