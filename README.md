@@ -84,7 +84,7 @@ PDF 合併排版工具，可設定多頁、增加封面與目錄、頁碼，方�
 
 ---
 
-**版本**：1.0.6
+**版本**：1.0.7
 **作者**：Tokas (Xiang-zi Xie)
 **所屬**：KoiLiSu 開利手
 **網址**：https://toka.dev/koilisu/hapbun
